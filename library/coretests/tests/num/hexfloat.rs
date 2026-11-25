@@ -381,12 +381,16 @@ macro_rules! checks {
 fn test_f16() {
     let checks = checks!(
         f16,
-        [ // 8 9 a b c
-            // Rounding
+        [ // 0 1 2 3 4 5 6 7 8 9 a b c d e f
+            // Exact below MAX
             ("0x1.ff8p+15", f16::MAX.next_down(), true, Status::OK),
+            // Tie rounding to even, and slightly above rounding up
             ("0x1.ffap+15", f16::MAX.next_down(), false, Status::INEXACT),
             ("0x1.ffa000000001p+15", f16::MAX, false, Status::INEXACT),
+            // Exact MAX
             ("0x1.ffcp+15", f16::MAX, true, Status::OK),
+            // ("0x1.ff3p+16", f16::MAX, false, Status::OK),
+            // First infinity TODO
             ("0x1.ffcp+16", f16::INFINITY, false, Status::INEXACT | Status::OVERFLOW),
             // Exact maximum precision
             ("0x1.ffcp+0", f16::from_bits(u16::MAX >> 2), true, Status::OK),
@@ -413,8 +417,24 @@ fn test_f32() {
     let checks = checks!(
         f32,
         [
-            // Limits and values that round to them
+            // Exact below MAX
+            ("0x1.fffffcp+127", f32::MAX.next_down(), true, Status::OK),
+            // Tie rounding to even, and slightly above rounding up
+            ("0x1.fffffdp+127", f32::MAX.next_down(), false, Status::INEXACT),
+            ("0x1.fffffd000000001p+127", f32::MAX, false, Status::INEXACT),
+            // ("0x1.ffa000000001p+15", f32::MAX, false, Status::INEXACT),
+            // Exact MAX
             ("0x1.fffffep+127", f32::MAX, true, Status::OK),
+            // ("0x1.ff3p+16", f32::MAX, false, Status::OK),
+            // First infinity
+            // ("0x1.ffcp+16", f32::INFINITY, false, Status::INEXACT | Status::OVERFLOW),
+            // // Exact maximum precision
+            // ("0x1.ffcp+0", f32::from_bits(u32::MAX >> 2), true, Status::OK),
+            // // Too precise
+            // ("0x1.ffdp+0", f32::from_bits(u32::MAX >> 2), false, Status::INEXACT),
+
+            //
+            //
             // Rounding around the min subnormal
             ("0x1p-150", 0.0, false, Status::INEXACT | Status::UNDERFLOW),
             ("0x1.1p-150", f32::MIN_POSITIVE_SUBNORMAL, false, Status::INEXACT | Status::UNDERFLOW),
